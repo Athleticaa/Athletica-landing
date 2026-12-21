@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 
-const email = "athleticaaapp@gmail.com";
+const email = "hello@athleticaapp.com";
 const requestHref = `mailto:${email}?subject=${encodeURIComponent("Athletica Account Deletion Request")}`;
 
 export default function DeleteAccountPage() {

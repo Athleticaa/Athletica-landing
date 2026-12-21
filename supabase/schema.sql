@@ -1,33 +1,42 @@
--- Athletica waitlist storage.
--- Run once in the Supabase dashboard: SQL Editor → New query → Run.
+-- Athletica landing registrations — run once in the SEPARATE landing
+-- Supabase project (not the CRM project): SQL Editor -> New query -> Run.
+-- The landing API connects server-side via DATABASE_URL; the browser
+-- never talks to Supabase directly and there is no public read path.
 
 create table if not exists public.waitlist_submissions (
-  id            bigint generated always as identity primary key,
-  email         text not null,
-  whatsapp      text not null,
-  clients_count text,
-  current_tools text,
-  biggest_pain  text,
-  coaching_type text,
-  would_try_tool text,
-  submitted_at  timestamptz not null default now()
+  id                bigint generated always as identity primary key,
+  name              text,
+  email             text not null,
+  whatsapp          text not null,
+  registration_type text not null default 'waitlist'
+                    check (registration_type in ('founding','waitlist')),
+  seat_number       int unique check (seat_number between 1 and 60),
+  clients_count     text,
+  coaching_type     text,
+  current_tools     text,
+  biggest_pain      text,
+  would_try_tool    text,
+  locale            text,
+  submitted_at      timestamptz not null default now()
 );
 
--- The landing page talks to Supabase directly with the public anon key, so the
--- table is only as safe as its policies. Enabling RLS denies everything by
--- default; the single policy below then re-opens INSERT and nothing else.
+create unique index if not exists waitlist_submissions_email_unique
+  on public.waitlist_submissions (lower(email));
+create unique index if not exists waitlist_submissions_seat_unique
+  on public.waitlist_submissions (seat_number) where seat_number is not null;
+
+-- RLS on with NO anon policies: only the server (DATABASE_URL /
+-- service role) can read or write. Never add an anon SELECT policy —
+-- it would expose every registration's PII.
 alter table public.waitlist_submissions enable row level security;
 
-drop policy if exists "anon can join the waitlist" on public.waitlist_submissions;
-create policy "anon can join the waitlist"
-  on public.waitlist_submissions
-  for insert
-  to anon
-  with check (
-    email    is not null and length(email)    between 3 and 255 and
-    whatsapp is not null and length(whatsapp) between 6 and 40
-  );
-
--- Deliberately NO select/update/delete policy for anon: signups can be written
--- by the public form but only read from the dashboard or with the service_role
--- key. Do not add a select policy for anon — it would expose every signup.
+-- Shared rate limiting for POST /api/waitlist (hashed IP only).
+create table if not exists public.registration_attempts (
+  id         bigint generated always as identity primary key,
+  ip_hash    text not null,
+  email      text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists registration_attempts_recent
+  on public.registration_attempts (ip_hash, email, created_at desc);
+alter table public.registration_attempts enable row level security;

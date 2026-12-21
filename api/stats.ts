@@ -1,0 +1,54 @@
+import {
+  AHMED_INTERESTED_CONVERTED, FOUNDING_TOTAL, getPool, setCors,
+  type VercelRequest, type VercelResponse,
+} from './_shared.js';
+
+/**
+ * Public aggregate counters ONLY — never row data / PII.
+ * foundingRemaining = 60 - founding registrations on the landing
+ * (founding offer is for landing registrants only).
+ * interestedTotal = landing registrants (founders included once, they
+ * are landing rows) + Ahmed's interested/converted baseline (27 on
+ * 21 Dec 2026, see AHMED_INTERESTED_CONVERTED). The method is written
+ * under the counter on the page.
+ * Fail closed: no DB -> 503, frontend hides numbers.
+ */
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  setCors(req, res);
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    return res.status(200).end();
+  }
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+  const pool = getPool();
+  if (!pool) return res.status(503).json({ error: 'Stats unavailable' });
+  try {
+    // Schema is created once via supabase/schema.sql — no runtime DDL.
+    const r = await pool.query(`
+      SELECT
+        COUNT(*) FILTER (WHERE registration_type='founding' AND seat_number IS NOT NULL)::int AS founding_taken,
+        COUNT(*) FILTER (WHERE registration_type='waitlist')::int AS waitlist_count,
+        COUNT(*)::int AS total_count
+      FROM waitlist_submissions`);
+    const row = r.rows[0];
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
+    return res.status(200).json({
+      foundingTotal: FOUNDING_TOTAL,
+      foundingTaken: row.founding_taken,
+      foundingRemaining: Math.max(0, FOUNDING_TOTAL - row.founding_taken),
+      waitlistCount: row.waitlist_count,
+      landingCount: row.total_count,
+      ahmedInterestedConverted: AHMED_INTERESTED_CONVERTED,
+      interestedTotal: row.total_count + AHMED_INTERESTED_CONVERTED,
+      // Back-compat alias: total interested coaches (method above).
+      totalCount: row.total_count + AHMED_INTERESTED_CONVERTED,
+    });
+  } catch (err) {
+    console.error('Stats query failed:', err);
+    return res.status(503).json({ error: 'Stats unavailable' });
+  } finally {
+    await pool.end().catch(() => {});
+  }
+}
