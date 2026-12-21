@@ -106,11 +106,6 @@ export function HeroCounter({ locale }: { locale: Locale }) {
           </span>
         )}
       </div>
-      {stats && (
-        <p className="text-[11px] leading-relaxed text-[#8B8B9E] max-w-md">
-          {t.counterMethod(stats.landingCount, stats.ahmedInterestedConverted)}
-        </p>
-      )}
       <p className="text-xs text-[#8B8B9E]">
         {cd.closed
           ? t.closed
@@ -175,9 +170,6 @@ export function ClosingSection({ locale }: { locale: Locale }) {
             {stats.interestedTotal > 0 && (
               <p className="text-sm font-semibold text-white/85 mt-2">{f.waitlistCount(stats.interestedTotal)}</p>
             )}
-            <p className="text-xs leading-relaxed text-white/70 mt-2 max-w-xl mx-auto">
-              {f.counterMethod(stats.landingCount, stats.ahmedInterestedConverted)}
-            </p>
           </>
         ) : (
           <>
