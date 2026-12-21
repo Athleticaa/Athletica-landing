@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import {
   AHMED_INTERESTED_CONVERTED, FOUNDING_TOTAL, getPool, setCors,
   type VercelRequest, type VercelResponse,
@@ -13,6 +14,22 @@ import {
  * under the counter on the page.
  * Fail closed: no DB -> 503, frontend hides numbers.
  */
+
+async function crmInterested(): Promise<number> {
+  const url = process.env.CRM_WEBHOOK_URL;
+  const secret = process.env.CRM_WEBHOOK_SECRET || process.env.LANDING_WEBHOOK_SECRET;
+  if (!url || !secret) return AHMED_INTERESTED_CONVERTED;
+  try {
+    const ts = String(Date.now());
+    const sig = createHmac('sha256', secret).update(ts + '.stats').digest('hex');
+    const target = new URL('/api/stats/interested', url).toString();
+    const r = await fetch(target, { headers: { 'x-timestamp': ts, 'x-signature': sig }, signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return AHMED_INTERESTED_CONVERTED;
+    const j: any = await r.json();
+    return Number.isFinite(j.interestedConverted) ? j.interestedConverted : AHMED_INTERESTED_CONVERTED;
+  } catch { return AHMED_INTERESTED_CONVERTED; }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCors(req, res);
   if (req.method === 'OPTIONS') {
@@ -40,6 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         'crm-sync-test-20261221-2022@athleticaapp.com'
       )`);
     const row = r.rows[0];
+    const crmCount = await crmInterested();
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
     return res.status(200).json({
       foundingTotal: FOUNDING_TOTAL,
@@ -47,10 +65,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       foundingRemaining: Math.max(0, FOUNDING_TOTAL - row.founding_taken),
       waitlistCount: row.waitlist_count,
       landingCount: row.total_count,
-      ahmedInterestedConverted: AHMED_INTERESTED_CONVERTED,
-      interestedTotal: row.total_count + AHMED_INTERESTED_CONVERTED,
+      ahmedInterestedConverted: crmCount,
+      interestedTotal: row.total_count + crmCount,
       // Back-compat alias: total interested coaches (method above).
-      totalCount: row.total_count + AHMED_INTERESTED_CONVERTED,
+      totalCount: row.total_count + crmCount,
     });
   } catch (err) {
     console.error('Stats query failed:', err);
