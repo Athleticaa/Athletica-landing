@@ -26,12 +26,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!pool) return res.status(503).json({ error: 'Stats unavailable' });
   try {
     // Schema is created once via supabase/schema.sql — no runtime DDL.
+    // Documented test registrations (21 Dec 2026) are excluded from the
+    // public counter only — rows are kept, never deleted.
     const r = await pool.query(`
       SELECT
         COUNT(*) FILTER (WHERE registration_type='founding' AND seat_number IS NOT NULL)::int AS founding_taken,
         COUNT(*) FILTER (WHERE registration_type='waitlist')::int AS waitlist_count,
         COUNT(*)::int AS total_count
-      FROM waitlist_submissions`);
+      FROM waitlist_submissions
+      WHERE lower(email) NOT IN (
+        'abdulrahmanmustafa553@gmail.com',
+        'crm-sync-test-1797876163@athleticaapp.com',
+        'crm-sync-test-20261221-2022@athleticaapp.com'
+      )`);
     const row = r.rows[0];
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=120');
     return res.status(200).json({
