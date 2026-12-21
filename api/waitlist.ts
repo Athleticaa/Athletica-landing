@@ -20,7 +20,7 @@ const schema = z.object({
 });
 
 
-async function fireCrm(payload:any){const url=process.env.CRM_WEBHOOK_URL,secret=process.env.LANDING_WEBHOOK_SECRET;if(!url||!secret)return'skipped';try{const body=JSON.stringify(payload),ts=String(Date.now());const sig=createHmac('sha256',secret).update(ts+'.'+body).digest('hex');const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-timestamp':ts,'x-signature':sig},body});return r.ok?'sent':'failed'}catch{return'failed'}}
+async function fireCrm(payload:any){const url=process.env.CRM_WEBHOOK_URL,secret=process.env.CRM_WEBHOOK_SECRET||process.env.LANDING_WEBHOOK_SECRET;if(!url||!secret)return'skipped';try{const body=JSON.stringify(payload),ts=String(Date.now());const sig=createHmac('sha256',secret).update(ts+'.'+body).digest('hex');const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-timestamp':ts,'x-signature':sig},body});return r.ok?'sent':'failed'}catch{return'failed'}}
 
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX = 10;
