@@ -167,8 +167,6 @@ const en = {
     seatsLeft: (n: number) => `${n} founding seats left`,
     seatsGone: "Founding seats are gone — waitlist is open",
     waitlistCount: (n: number) => `${n} interested coaches`,
-    counterMethod: (landing: number, ahmed: number) =>
-      `How we count: ${landing} registered on this page + ${ahmed} interested/converted coaches from our outreach = ${landing + ahmed}. Founding seats are for landing registrants only.`,
     closesIn: "Founding doors close in",
     closed: "Founding doors are closed",
     days: "days", hours: "hours", minutes: "min", seconds: "sec",
@@ -537,8 +535,6 @@ const ar: Copy = {
     seatsLeft: (n: number) => `فاضل ${n} مقعد مؤسس`,
     seatsGone: "مقاعد المؤسسين خلصت — قائمة الانتظار مفتوحة",
     waitlistCount: (n: number) => `${n} كوتش مهتم`,
-    counterMethod: (landing: number, ahmed: number) =>
-      `طريقة الحساب: ${landing} سجلوا في الصفحة دي + ${ahmed} كوتش مهتم/converted من تواصلنا = ${landing + ahmed}. مقاعد المؤسسين للي سجلوا في اللاندنج بس.`,
     closesIn: "باب المؤسسين بيقفل بعد",
     closed: "باب المؤسسين اتقفل",
     days: "يوم", hours: "ساعة", minutes: "دقيقة", seconds: "ثانية",
