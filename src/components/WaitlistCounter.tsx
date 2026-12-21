@@ -165,10 +165,10 @@ export function ClosingSection({ locale }: { locale: Locale }) {
               {stats.foundingRemaining > 0 ? f.seatsLeft(stats.foundingRemaining) : f.seatsGone}
             </p>
             <p dir="ltr" className="font-['Cervino'] font-black leading-[0.9] tracking-tight text-[clamp(6rem,32vw,20rem)]">
-              {stats.foundingRemaining.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")}
+              {stats.interestedTotal.toLocaleString(locale === "ar" ? "ar-EG" : "en-US")}
             </p>
             {stats.interestedTotal > 0 && (
-              <p className="text-sm font-semibold text-white/85 mt-2">{f.waitlistCount(stats.interestedTotal)}</p>
+              <p className="text-sm font-semibold text-white/85 mt-2">{f.interestedLabel}</p>
             )}
           </>
         ) : (
