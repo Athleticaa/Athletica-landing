@@ -99,13 +99,13 @@ export default function IntroAnimation({ onComplete }: IntroAnimationProps) {
         {/* Glow Orb */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#5A0BFB] rounded-full blur-[200px] opacity-[0.12] pointer-events-none" />
 
-        {/* Skip button */}
+        {/* Skip button — visible immediately, not after a delay */}
         <motion.button
           onClick={finishIntro}
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.6 }}
           whileHover={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
+          transition={{ delay: 0, duration: 0.5 }}
           className="absolute bottom-8 right-8 text-xs text-white/50 hover:text-white transition-colors tracking-[0.2em] uppercase font-mono px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md"
         >
           Skip Intro →

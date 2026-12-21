@@ -1,61 +1,23 @@
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/supabase";
+import { copy, type Locale } from "@/i18n/translations";
+import { useRegistrationStats } from "@/components/WaitlistCounter";
 
 type Step = "contact" | "questions" | "done";
 
-const questions = [
-  {
-    id: "clients_count",
-    label: "How many clients are you currently coaching?",
-    options: ["1–5 clients", "6–15 clients", "16–30 clients", "30+ clients"],
-  },
-  {
-    id: "current_tools",
-    label: "What tools are you using right now to manage your coaching?",
-    options: [
-      "WhatsApp only",
-      "WhatsApp + Excel / Google Sheets",
-      "Another coaching app (Trainerize, TrueCoach, etc.)",
-      "Nothing — I manage it manually in my head",
-    ],
-  },
-  {
-    id: "biggest_pain",
-    label: "What is your biggest daily challenge as a coach?",
-    options: [
-      "Tracking client progress is too manual & fragmented",
-      "Client communication & check-ins are scattered everywhere",
-      "Building and sending workout programs takes too long",
-      "Looking unprofessional with current tools & PDFs",
-    ],
-  },
-  {
-    id: "coaching_type",
-    label: "What type of coaching do you provide?",
-    options: [
-      "In-person personal training",
-      "Online 1-on-1 coaching",
-      "Hybrid (both in-person & online)",
-      "Group training / Bootcamps",
-    ],
-  },
-  {
-    id: "would_try_tool",
-    label: "If Athletica saves you 3+ hours every week, would you adopt it?",
-    options: [
-      "Yes — I'm actively looking for a better system",
-      "Yes — but I want to see the pilot demo first",
-      "Maybe — depending on pricing",
-      "No — I'm content with my current setup",
-    ],
-  },
-];
 
-export default function LeadForm() {
+export default function LeadForm({ locale }: { locale: Locale }) {
+  const t = copy[locale].form;
+  const questions = t.questions;
   const [step, setStep] = useState<Step>("contact");
   const [currentQ, setCurrentQ] = useState(0);
+  const stats = useRegistrationStats();
+  const foundingFull = stats !== null && stats.foundingRemaining <= 0;
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [registrationType, setRegistrationType] = useState<"founding" | "waitlist">("founding");
+  const [seatNumber, setSeatNumber] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -70,15 +32,16 @@ export default function LeadForm() {
 
   function validateContact() {
     let valid = true;
+    if (!name.trim()) { setNameError(t.nameError); valid = false; } else setNameError("");
     if (!email || !/\S+@\S+\.\S+/.test(email.trim())) {
-      setEmailError("Please enter a valid email address (e.g., coach@example.com).");
+      setEmailError(t.emailError);
       valid = false;
     } else {
       setEmailError("");
     }
 
     if (!whatsapp || whatsapp.trim().length < 8) {
-      setWhatsappError("Please enter a valid WhatsApp number with country code.");
+      setWhatsappError(t.whatsappError);
       valid = false;
     } else {
       setWhatsappError("");
@@ -106,31 +69,32 @@ export default function LeadForm() {
       setSubmitting(true);
       setSubmitError("");
       try {
-        if (!supabase) {
-          throw new Error(
-            "Waitlist storage is not configured. Please contact hello@athleticaapp.com."
-          );
-        }
-
-        const { error } = await supabase.from("waitlist_submissions").insert({
-          email: email.trim().toLowerCase(),
+        const payload = {
+          name: name.trim(),
+          registration_type: foundingFull ? "waitlist" : registrationType,
+          locale,
+          email: email.trim(),
           whatsapp: whatsapp.trim(),
           ...newAnswers,
+        };
+
+        const res = await fetch("/api/waitlist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         });
 
-        if (error) {
-          throw new Error(error.message);
+        if (!res.ok) {
+          throw new Error("Server error");
         }
-
+        const data = await res.json().catch(() => null);
+        setSeatNumber(typeof data?.seat_number === "number" ? data.seat_number : null);
         setStep("done");
       } catch (err) {
-        // Never show a success screen for a submission we failed to store.
+        // Never show the success state when the submission was not saved.
+        // The error is shown on the questions step with a retry.
         console.error("Waitlist submission failed:", err);
-        setSubmitError(
-          err instanceof Error && err.message
-            ? `We couldn't save your details: ${err.message}. Please try again.`
-            : "We couldn't save your details. Please check your connection and try again."
-        );
+        setSubmitError(t.submitError);
       } finally {
         setSubmitting(false);
       }
@@ -145,13 +109,13 @@ export default function LeadForm() {
         <div className="text-center mb-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5A0BFB]/10 border border-[#5A0BFB]/25 text-[#5A0BFB] text-xs font-semibold uppercase tracking-wider mb-4">
             <span className="w-2 h-2 rounded-full bg-[#5A0BFB] animate-pulse" />
-            Limited Founding Coach Spots
+            {t.badge}
           </span>
           <h2 className="font-['Cervino'] font-black text-3xl sm:text-4xl text-white mb-3 leading-tight">
-            Still Managing Clients<br />on WhatsApp & Excel?
+            {t.titleLead}<br />{t.titleAccent}
           </h2>
           <p className="text-[#8B8B9E] text-sm sm:text-base">
-            Join the first 50 coaches getting early access to Athletica — the professional platform built for coaches like you.
+            {t.sub}
           </p>
         </div>
 
@@ -172,7 +136,7 @@ export default function LeadForm() {
             {step !== "done" && (
               <div className="flex items-center justify-between mb-6 text-xs text-[#8B8B9E]">
                 <span>
-                  Step {currentStepNum} of {totalSteps}
+                  {t.stepOf(currentStepNum, totalSteps)}
                 </span>
                 {step === "questions" && (
                   <button
@@ -180,9 +144,9 @@ export default function LeadForm() {
                       if (currentQ > 0) setCurrentQ((c) => c - 1);
                       else setStep("contact");
                     }}
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors min-h-[44px] px-2 -me-2 inline-flex items-center"
                   >
-                    ← Back
+                    {t.back}
                   </button>
                 )}
               </div>
@@ -192,18 +156,46 @@ export default function LeadForm() {
             {step === "contact" && (
               <form onSubmit={handleContactNext} className="flex flex-col gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">
-                    Email address <span className="text-[#5A0BFB]">*</span>
+                  <label className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">{t.typeLabel}</label>
+                  <div className="flex flex-col gap-2.5">
+                    <button type="button" disabled={foundingFull} onClick={() => setRegistrationType("founding")}
+                      className={`w-full min-h-[52px] text-start px-4 py-3.5 rounded-xl border text-sm sm:text-base font-medium transition-all ${registrationType === "founding" && !foundingFull ? "bg-[#5A0BFB] border-[#5A0BFB] text-white" : "bg-[#0A0A0F]/60 border-[#1E1E2E] text-[#8B8B9E]"} disabled:opacity-40`}>
+                      {foundingFull ? t.typeFoundingClosed : t.typeFounding}
+                    </button>
+                    <button type="button" onClick={() => setRegistrationType("waitlist")}
+                      className={`w-full min-h-[52px] text-start px-4 py-3.5 rounded-xl border text-sm sm:text-base font-medium transition-all ${registrationType === "waitlist" || foundingFull ? "bg-[#5A0BFB] border-[#5A0BFB] text-white" : "bg-[#0A0A0F]/60 border-[#1E1E2E] text-[#8B8B9E]"}`}>
+                      {t.typeWaitlist}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="waitlist-name" className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">
+                    {t.nameLabel} <span className="text-[#5A0BFB]">*</span>
+                  </label>
+                  <input id="waitlist-name" type="text" autoComplete="name" placeholder={t.namePlaceholder} value={name}
+                    onChange={(e) => { setName(e.target.value); setNameError(""); }}
+                    className="w-full h-14 px-4 rounded-xl bg-[#0A0A0F]/80 border border-[#1E1E2E] text-white placeholder-[#8B8B9E] focus:outline-none focus:border-[#5A0BFB] focus:ring-1 focus:ring-[#5A0BFB] transition-colors text-base" />
+                  {nameError && <p className="flex items-center gap-1 text-red-400 text-xs mt-1.5"><AlertCircle className="w-3.5 h-3.5" /> {nameError}</p>}
+                </div>
+                <div>
+                  <label htmlFor="waitlist-email" className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">
+                    {t.emailLabel} <span className="text-[#5A0BFB]">*</span>
                   </label>
                   <input
+                    id="waitlist-email"
                     type="email"
-                    placeholder="coach@example.com"
+                    dir="ltr"
+                    autoComplete="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    placeholder={t.emailPlaceholder}
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setEmailError("");
                     }}
-                    className="w-full h-12 px-4 rounded-xl bg-[#0A0A0F]/80 border border-[#1E1E2E] text-white placeholder-[#8B8B9E] focus:outline-none focus:border-[#5A0BFB] focus:ring-1 focus:ring-[#5A0BFB] transition-colors text-sm"
+                    className="w-full h-14 px-4 rounded-xl bg-[#0A0A0F]/80 border border-[#1E1E2E] text-white placeholder-[#8B8B9E] focus:outline-none focus:border-[#5A0BFB] focus:ring-1 focus:ring-[#5A0BFB] transition-colors text-base"
                   />
                   {emailError && (
                     <p className="flex items-center gap-1 text-red-400 text-xs mt-1.5">
@@ -213,18 +205,22 @@ export default function LeadForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">
-                    WhatsApp number <span className="text-[#5A0BFB]">*</span>
+                  <label htmlFor="waitlist-whatsapp" className="block text-xs font-semibold text-white/90 mb-1.5 uppercase tracking-wider">
+                    {t.whatsappLabel} <span className="text-[#5A0BFB]">*</span>
                   </label>
                   <input
+                    id="waitlist-whatsapp"
                     type="tel"
-                    placeholder="+20 1XX XXX XXXX"
+                    dir="ltr"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    placeholder={t.whatsappPlaceholder}
                     value={whatsapp}
                     onChange={(e) => {
                       setWhatsapp(e.target.value);
                       setWhatsappError("");
                     }}
-                    className="w-full h-12 px-4 rounded-xl bg-[#0A0A0F]/80 border border-[#1E1E2E] text-white placeholder-[#8B8B9E] focus:outline-none focus:border-[#5A0BFB] focus:ring-1 focus:ring-[#5A0BFB] transition-colors text-sm"
+                    className="w-full h-14 px-4 rounded-xl bg-[#0A0A0F]/80 border border-[#1E1E2E] text-white placeholder-[#8B8B9E] focus:outline-none focus:border-[#5A0BFB] focus:ring-1 focus:ring-[#5A0BFB] transition-colors text-base"
                   />
                   {whatsappError && (
                     <p className="flex items-center gap-1 text-red-400 text-xs mt-1.5">
@@ -232,20 +228,20 @@ export default function LeadForm() {
                     </p>
                   )}
                   <p className="text-[11px] text-[#8B8B9E] mt-1.5">
-                    We will send your early access invite directly on WhatsApp.
+                    {t.whatsappHint}
                   </p>
                 </div>
 
                 <Button
                   type="submit"
                   size="lg"
-                  className="h-12 w-full mt-2 font-bold text-sm bg-gradient-to-br from-[#5A0BFB] to-[#7B2FFF] hover:from-[#4908D4] hover:to-[#6A28E5] text-white border-none shadow-[0_0_25px_rgba(90,11,251,0.4)]"
+                  className="h-14 w-full mt-2 font-bold text-base bg-gradient-to-br from-[#5A0BFB] to-[#7B2FFF] hover:from-[#4908D4] hover:to-[#6A28E5] text-white border-none shadow-[0_0_25px_rgba(90,11,251,0.4)]"
                 >
-                  Continue to Questions <ArrowRight className="ml-2 w-4 h-4" />
+                  {t.continue} <ArrowRight className="ms-2 w-4 h-4 rtl:rotate-180" />
                 </Button>
 
                 <p className="text-center text-[11px] text-[#8B8B9E]">
-                  🔒 No spam ever. 100% confidential. No credit card required.
+                  {t.privacy}
                 </p>
               </form>
             )}
@@ -261,19 +257,19 @@ export default function LeadForm() {
 
                 <div className="flex flex-col gap-2.5">
                   {questions[currentQ].options.map((option) => {
-                    const selected = answers[questions[currentQ].id] === option;
+                    const selected = answers[questions[currentQ].id] === option.value;
                     return (
                       <button
-                        key={option}
-                        onClick={() => handleSelectOption(option)}
+                        key={option.value}
+                        onClick={() => handleSelectOption(option.value)}
                         disabled={submitting}
-                        className={`w-full text-left px-4 py-3.5 rounded-xl border text-xs sm:text-sm font-medium transition-all duration-150 flex items-center justify-between ${
+                        className={`w-full min-h-[52px] text-start px-4 py-3.5 rounded-xl border text-sm sm:text-base font-medium transition-all duration-150 flex items-center justify-between ${
                           selected
                             ? "bg-[#5A0BFB] border-[#5A0BFB] text-white shadow-[0_0_20px_rgba(90,11,251,0.3)]"
                             : "bg-[#0A0A0F]/60 border-[#1E1E2E] text-[#8B8B9E] hover:border-[#5A0BFB]/60 hover:text-white hover:bg-[#5A0BFB]/10"
                         }`}
                       >
-                        <span>{option}</span>
+                        <span>{option.label}</span>
                         {selected && <CheckCircle2 className="w-4 h-4 text-white shrink-0" />}
                       </button>
                     );
@@ -282,7 +278,7 @@ export default function LeadForm() {
 
                 {submitting && (
                   <div className="flex items-center justify-center gap-2 text-sm text-[#5A0BFB] pt-2">
-                    <Loader2 className="w-4 h-4 animate-spin" /> Submitting your profile...
+                    <Loader2 className="w-4 h-4 animate-spin" /> {t.submitting}
                   </div>
                 )}
 
@@ -300,50 +296,26 @@ export default function LeadForm() {
                 </div>
                 <div>
                   <span className="inline-block px-3 py-1 rounded-full bg-green-500/15 text-green-400 text-xs font-semibold mb-2">
-                    ✓ Waitlist Spot Secured
+                    {t.doneBadge}
                   </span>
                   <h3 className="font-['Cervino'] font-black text-2xl sm:text-3xl text-white mb-2">
-                    You're on the Founding list! 🎉
+                    {t.doneTitle}
                   </h3>
                   <p className="text-[#8B8B9E] text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">
-                    We have recorded your email <span className="text-white font-medium">({email})</span> and WhatsApp. We will reach out as soon as pilot onboarding begins.
+                    {t.doneBody(email, seatNumber)}
                   </p>
                 </div>
 
-                <div className="w-full bg-[#0A0A0F]/80 p-4 rounded-xl border border-[#1E1E2E] flex flex-col gap-2 text-left text-xs">
-                  <div className="flex items-center gap-2 text-white font-semibold">
-                    <CheckCircle2 className="w-4 h-4 text-[#5A0BFB]" /> Early Access Priority: #
-                    {Math.floor(Math.random() * 15) + 1} of 50
-                  </div>
-                  <p className="text-[#8B8B9E]">
-                    Coaches from Egypt, UAE, Saudi Arabia, and Jordan are joining the pilot cohort.
+                <div className="w-full bg-[#0A0A0F]/80 p-4 rounded-xl border border-[#1E1E2E] text-start text-xs">
+                  <p className="text-[#8B8B9E] leading-relaxed">
+                    {t.doneNote}
                   </p>
                 </div>
-
-                <Button
-                  asChild
-                  className="w-full h-11 bg-white text-[#0A0A0F] hover:bg-gray-100 font-bold text-xs uppercase tracking-wider"
-                >
-                  <a
-                    href={`https://wa.me/201000000000?text=Hi%20Athletica%20Team!%20I%20just%20joined%20the%20waitlist%20with%20email%20${encodeURIComponent(
-                      email
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Message Us Directly on WhatsApp →
-                  </a>
-                </Button>
               </div>
             )}
           </div>
         </div>
 
-        {step !== "done" && (
-          <p className="text-center text-xs text-[#8B8B9E] mt-4">
-            ⚡ Joined by <span className="text-white font-medium">50+ coaches</span> across Egypt & MENA
-          </p>
-        )}
       </div>
     </section>
   );

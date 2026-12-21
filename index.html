@@ -1,29 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<!-- Static shell defaults: Arabic-first (root / = Arabic experience,
+     canonical /ar). React rewrites title/meta/hreflang/JSON-LD per route
+     (/ar, /en) on mount; see src/i18n/seo.ts. -->
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <meta name="theme-color" content="#0A0A0F" />
 
-    <!-- SEO Primary -->
-    <title>Athletica — The Operating System for Fitness Coaches</title>
-    <meta name="title" content="Athletica — The Operating System for Fitness Coaches" />
-    <meta name="description" content="Manage clients, deliver workout programs, track progress, and automate your coaching business — built specifically for fitness trainers in Egypt and MENA." />
-    <meta name="keywords" content="fitness coaching platform, personal trainer software, Arabic fitness app, client management for coaches, Egypt fitness, MENA personal trainers, workout program builder" />
+    <!-- SEO Primary (Arabic default) -->
+    <title>أثليتيكا — نظام التشغيل لمدربي اللياقة البدنية</title>
+    <meta name="title" content="أثليتيكا — نظام التشغيل لمدربي اللياقة البدنية" />
+    <meta name="description" content="أدر عملاءك، وقدّم برامج التدريب، وتابع التقدم، ونظّم عملك في التدريب من منصة واحدة مصممة خصيصًا لمدربي اللياقة البدنية في مصر والمنطقة العربية." />
+    <meta name="keywords" content="منصة تدريب لياقة بدنية, برنامج مدرب شخصي, إدارة عملاء المدربين, لياقة مصر, مدربون شخصيون, بناء برامج تدريب" />
+
+    <!-- Canonical + hreflang -->
+    <link rel="canonical" href="https://www.athleticaapp.com/ar" />
+    <link rel="alternate" hreflang="ar" href="https://www.athleticaapp.com/ar" />
+    <link rel="alternate" hreflang="en" href="https://www.athleticaapp.com/en" />
+    <link rel="alternate" hreflang="x-default" href="https://www.athleticaapp.com/ar" />
 
     <!-- OpenGraph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://athletica.fit/" />
-    <meta property="og:title" content="Athletica — The Operating System for Fitness Coaches" />
-    <meta property="og:description" content="Replace WhatsApp chaos and manual spreadsheets with one professional platform for your coaching business." />
-    <meta property="og:image" content="/images/opengraph.jpg" />
+    <meta property="og:url" content="https://www.athleticaapp.com/ar" />
+    <meta property="og:title" content="أثليتيكا — نظام التشغيل لمدربي اللياقة البدنية" />
+    <meta property="og:description" content="استبدل فوضى واتساب وجداول البيانات اليدوية بمنصة احترافية واحدة لإدارة عملك في التدريب." />
+    <meta property="og:image" content="https://www.athleticaapp.com/images/opengraph.jpg" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:locale:alternate" content="en_US" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://athletica.fit/" />
-    <meta property="twitter:title" content="Athletica — The Operating System for Fitness Coaches" />
-    <meta property="twitter:description" content="Replace WhatsApp chaos and manual spreadsheets with one professional platform for your coaching business." />
-    <meta property="twitter:image" content="/images/opengraph.jpg" />
+    <meta property="twitter:url" content="https://www.athleticaapp.com/ar" />
+    <meta property="twitter:title" content="أثليتيكا — نظام التشغيل لمدربي اللياقة البدنية" />
+    <meta property="twitter:description" content="استبدل فوضى واتساب وجداول البيانات اليدوية بمنصة احترافية واحدة لإدارة عملك في التدريب." />
+    <meta property="twitter:image" content="https://www.athleticaapp.com/images/opengraph.jpg" />
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="/images/athletica.svg" />
@@ -32,46 +43,128 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Cervino Brand Fonts -->
+    <link rel="preload" href="/fonts/cervino-black.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Cervino Brand Fonts (subset woff2, 11 Dec 2026: 1MB -> 89KB) -->
     <style>
       @font-face {
         font-family: 'Cervino';
-        src: url('/fonts/Cervino-BlackNeue.eot');
-        src: url('/fonts/Cervino-BlackNeue.eot?#iefix') format('embedded-opentype');
+        src: url('/fonts/cervino-black.woff2') format('woff2');
         font-weight: 900;
         font-style: normal;
         font-display: swap;
       }
       @font-face {
         font-family: 'Cervino';
-        src: url('/fonts/Cervino-RegularNeueItalic.ttf') format('truetype');
+        src: url('/fonts/cervino-italic.woff2') format('woff2');
         font-weight: 400;
         font-style: italic;
         font-display: swap;
       }
     </style>
 
-    <!-- Schema.org JSON-LD -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Athletica",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, iOS, Android",
-        "description": "Arabic-first platform for fitness coaches to manage clients, workouts, progress, and scheduling in one place.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+    <!-- Schema.org JSON-LD: Organization + SoftwareApplication + FAQPage
+         (Arabic default; React swaps per locale). No offers/pricing:
+         pricing is an unconfirmed owner decision. -->
+    <script type="application/ld+json" data-athletica="true">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.athleticaapp.com/#organization",
+      "name": "Athletica",
+      "url": "https://www.athleticaapp.com",
+      "logo": "https://www.athleticaapp.com/images/athletica.svg",
+      "email": "hello@athleticaapp.com",
+      "sameAs": [
+        "https://www.instagram.com/athleticaapp_"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.athleticaapp.com/#software",
+      "name": "Athletica",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, iOS, Android",
+      "inLanguage": "ar",
+      "description": "أدر عملاءك، وقدّم برامج التدريب، وتابع التقدم، ونظّم عملك في التدريب من منصة واحدة مصممة خصيصًا لمدربي اللياقة البدنية في مصر والمنطقة العربية.",
+      "publisher": {
+        "@id": "https://www.athleticaapp.com/#organization"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.athleticaapp.com/ar#faq",
+      "inLanguage": "ar",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ما هي أثليتيكا ولمن صُممت؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "أثليتيكا منصة تشغيل متكاملة مصممة خصيصًا لمدربي اللياقة البدنية والمدربين الشخصيين ورواد أعمال اللياقة عبر الإنترنت في مصر والمنطقة العربية. تحل محل الأدوات المشتتة مثل واتساب وإكسل وملفات PDF بمساحة عمل احترافية واحدة لإدارة العملاء وبرمجة التدريب وتتبع التقدم والجدولة."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كيف يعمل برنامج المرحلة التجريبية للمؤسسين؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "المرحلة التجريبية محدودة بـ 60 مدربًا مؤسسًا. كمدرب في المرحلة التجريبية تحصل على وصول مجاني بالكامل إلى المنصة خلال هذه المرحلة، وخط مباشر مع فريق المنتج المؤسس لتشكيل أولويات المميزات، ومزايا مدرب مؤسس دائمة عند الإطلاق العام رسميًا."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل أثليتيكا متاحة بالعربية؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نعم — هذه الصفحة وقائمة الانتظار متاحتان بالعربية والإنجليزية، والعربية محور أساسي فيما نبنيه لمدربي مصر والمنطقة العربية. وسيساعد مدربو المرحلة التجريبية في تشكيل كيفية عملها داخل المنتج."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل يمكنني استيراد سجلات العملاء وخطط التدريب الحالية من إكسل؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نعم. سيساعد فريقنا مدربي المرحلة التجريبية على استيراد قوائم العملاء وقوالب التمارين وجداول التدريب الحالية مباشرة إلى أثليتيكا أثناء الإعداد حتى لا تفقد أي سجل لعملائك."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كيف تُحمى بيانات عملائي؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "أمن بياناتك وسرية عملائك أولوية قصوى. نستخدم بيانات التواصل الخاصة بك فقط لإدارة مكانك في قائمة الانتظار وإعداد المرحلة التجريبية، ولا نبيع معلوماتك أو نشاركها مع أطراف ثالثة أبدًا."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كم ستكلف أثليتيكا بعد المرحلة التجريبية؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "سيحصل مدربو المرحلة التجريبية على أسعار مدرب مؤسس حصرية مدى الحياة عند إطلاق الاشتراكات التجارية. ولا حاجة لبطاقة ائتمان للانضمام إلى قائمة الانتظار."
+          }
+        }
+      ]
+    }
+  ]
+}
     </script>
   </head>
   <body class="bg-[#0A0A0F] text-white antialiased min-h-screen selection:bg-[#5A0BFB] selection:text-white">
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>أثليتيكا — نظام التشغيل لمدربي اللياقة البدنية</h1>
+        <p>أثليتيكا منصة تشغيل متكاملة لمدربي اللياقة البدنية في مصر والمنطقة العربية: إدارة العملاء، برمجة التدريب، تتبع التقدم، جدولة الجلسات، ومراسلة العملاء في مساحة عمل احترافية واحدة بدلًا من واتساب وإكسل وملفات PDF.</p>
+        <p>للانضمام إلى قائمة الانتظار، فعّل الجافاسكريبت أو تواصل عبر إنستجرام @athleticaapp_.</p>
+        <h2>Athletica — The Operating System for Fitness Coaches</h2>
+        <p>Athletica is an all-in-one operating platform for fitness coaches in Egypt and the MENA region: client management, workout programming, progress tracking, session scheduling, and client messaging in one professional workspace instead of WhatsApp, Excel, and PDFs.</p>
+        <p>To join the waitlist, enable JavaScript or contact us on Instagram @athleticaapp_.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

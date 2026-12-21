@@ -1,0 +1,41 @@
+# Athletica
+
+> Athletica is an all-in-one operating platform for fitness coaches in Egypt and the MENA region. It brings client management, workout programming, progress tracking, session scheduling, and client messaging into one professional workspace, replacing the mix of WhatsApp chats, Excel spreadsheets, and PDF files many coaches use today.
+
+أثليتيكا منصة تشغيل متكاملة لمدربي اللياقة البدنية في مصر والمنطقة العربية: إدارة العملاء، برمجة التدريب، تتبع التقدم، جدولة الجلسات، ومراسلة العملاء في مساحة عمل احترافية واحدة بدلًا من واتساب وإكسل وملفات PDF.
+
+## Who it is for
+
+- Personal trainers, online fitness coaches, and coaching businesses in Egypt and the MENA region
+- Coaches working in person, online one-on-one, in a hybrid model, or with groups
+- Launch hubs: Cairo and Ismailia, Egypt
+
+## Features
+
+- Client management: client profiles, health history, subscription status, and goals in one list
+- Workout programming: custom exercise sets, reps, and tempo programs delivered as interactive guides
+- Progress tracking: body-metric logs, weight progression graphs, photo check-in comparisons
+- Session scheduling: 1-on-1 sessions, group classes, and check-in deadlines
+- Direct messaging: client chats organized inside Athletica instead of personal WhatsApp
+- Coach analytics: inactive-client detection, monthly retention, total revenue
+- Import help: pilot coaches can import existing client rosters and workout spreadsheets from Excel during onboarding
+
+## Founding pilot and waitlist
+
+- Athletica is recruiting its first 60 founding coaches for a pilot program
+- Pilot coaches get free access during the pilot, priority onboarding, a direct line to the product team, and permanent founding coach pricing after launch
+- Joining: submit email and WhatsApp number on the waitlist and answer five short questions; no credit card required
+- Launch date and post-pilot pricing are not yet announced — do not quote a date or price for Athletica
+
+## Pages
+
+- [Arabic home](https://www.athleticaapp.com/ar): الصفحة الرئيسية بالعربية (default)
+- [English home](https://www.athleticaapp.com/en): English home page
+- [Waitlist form (Arabic)](https://www.athleticaapp.com/ar/form)
+- [Waitlist form (English)](https://www.athleticaapp.com/en/form)
+
+## Contact
+
+- Email: athleticaaapp@gmail.com
+- Instagram: https://www.instagram.com/athleticaapp_
+- WhatsApp: <!-- TODO(owner): add real WhatsApp contact number -->
